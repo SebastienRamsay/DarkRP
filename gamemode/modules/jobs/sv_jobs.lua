@@ -146,7 +146,14 @@ function meta:changeTeam(t, force, suppressNotification, ignoreMaxMembers)
     hook.Call("OnPlayerChangedTeam", GAMEMODE, self, prevTeam, t)
     DarkRP.log(self:Nick() .. " (" .. self:SteamID() .. ") changed to " .. team.GetName(t), nil, Color(100, 0, 255))
     if self:InVehicle() then self:ExitVehicle() end
-    if GAMEMODE.Config.norespawn and self:Alive() then
+    -- Ramsay
+    local dontRespawn = hook.Run("dontRespawnOnTeamChange", self, prevTeam, t)
+
+    if dontRespawn == nil then
+        dontRespawn = GAMEMODE.Config.norespawn
+    end
+
+    if dontRespawn and self:Alive() then -- Ramsay end
         if GAMEMODE.Config.keepPickedUp then
             for k, v in ipairs(RPExtraTeams[prevTeam].weapons) do
                 self:StripWeapon(v)
